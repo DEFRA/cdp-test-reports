@@ -23,7 +23,7 @@ services:
 
   ################################################################################
 
-  cdp-node-backend-no-db-template:
+  cdp-test-reports:
     build:
       context: .
       target: development
