@@ -144,7 +144,7 @@ docker build --no-cache --tag cdp-test-reports .
 Run:
 
 ```bash
-docker run -e PORT=3001 -p 3001:3001 cdp-test-reports
+docker run -e PORT=3002 -p 3002:3002 cdp-test-reports
 ```
 
 ### Docker Compose

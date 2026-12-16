@@ -23,7 +23,7 @@ export const config = convict({
   port: {
     doc: 'The port to bind',
     format: 'port',
-    default: 3001,
+    default: 3002,
     env: 'PORT'
   },
   serviceName: {
@@ -71,6 +71,44 @@ export const config = convict({
       default: isProduction
         ? ['req.headers.authorization', 'req.headers.cookie', 'res.headers']
         : ['req', 'res', 'responseTime']
+    }
+  },
+  portalOrigins: {
+    doc: 'Origins allowed to show reports in an iframe (CSP frame-ancestors), comma separated',
+    format: Array,
+    default: isProduction ? null : ['http://cdp.127.0.0.1.sslip.io:3000'],
+    env: 'PORTAL_ORIGINS'
+  },
+  testReportsAuthCookie: {
+    secret: {
+      doc: "Secret for verifying the cdpReportAuth cookie. Must match the Portal's SESSION_COOKIE_PASSWORD, which signs it",
+      format: String,
+      default: isProduction ? null : 'beepBoopBeepDevelopmentOnlyBeepBoop',
+      sensitive: true,
+      env: 'TEST_REPORTS_AUTH_COOKIE_SECRET'
+    }
+  },
+  aws: {
+    region: {
+      doc: 'AWS region',
+      format: String,
+      default: 'eu-west-2',
+      env: 'AWS_REGION'
+    },
+    s3: {
+      endpoint: {
+        doc: 'AWS S3 endpoint. Unset in CDP environments to use the real S3',
+        format: String,
+        nullable: true,
+        default: isProduction ? null : 'http://localhost:4566',
+        env: 'S3_ENDPOINT'
+      },
+      forcePathStyle: {
+        doc: 'AWS S3 forcePathStyle option',
+        format: Boolean,
+        default: !isProduction,
+        env: 'S3_FORCE_PATH_STYLE'
+      }
     }
   },
   httpProxy: {
