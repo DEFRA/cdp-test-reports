@@ -49,13 +49,18 @@ export const reportsRoute = {
   },
   handler: async (request, h) => {
     const { environment, suite, runId, assetPath } = request.params
-    const claims = verifyReportAuthCookie({
-      value: request.state[reportAuthCookieName] ?? '',
-      environment,
-      suite,
-      runId,
-      secret: config.get('testReportsAuthCookie.secret')
-    })
+    const cookieValues = [request.state[reportAuthCookieName] ?? []].flat()
+    const claims = cookieValues
+      .map((value) =>
+        verifyReportAuthCookie({
+          value,
+          environment,
+          suite,
+          runId,
+          secret: config.get('testReportsAuthCookie.secret')
+        })
+      )
+      .find(Boolean)
 
     if (!claims) {
       return h

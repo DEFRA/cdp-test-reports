@@ -147,6 +147,30 @@ describe('#reportsRoute', () => {
     expect(s3Send).not.toHaveBeenCalled()
   })
 
+  test('Should serve the report when one of two cookies with the same name is valid', async () => {
+    s3Send.mockResolvedValue({
+      Body: s3Body('<html>report</html>'),
+      ContentType: 'text/html'
+    })
+
+    const { statusCode } = await get(
+      reportUrl('index.html'),
+      `cdpReportAuth=forged; ${authCookie()}`
+    )
+
+    expect(statusCode).toBe(200)
+  })
+
+  test('Should refuse, not crash, when two cookies with the same name are both invalid', async () => {
+    const { statusCode } = await get(
+      reportUrl('index.html'),
+      'cdpReportAuth=forged; cdpReportAuth=also-forged'
+    )
+
+    expect(statusCode).toBe(403)
+    expect(s3Send).not.toHaveBeenCalled()
+  })
+
   test.each([
     ['no cookie', ''],
     ['a cookie that is not signed', 'cdpReportAuth=abc.def'],
@@ -164,7 +188,7 @@ describe('#reportsRoute', () => {
       expect(statusCode).toBe(403)
       expect(payload).toContain('Open this report from the Portal')
       expect(payload).toContain(
-        'href="http://cdp.127.0.0.1.sslip.io:3000/test-suites/cdp-env-test-suite"'
+        'href="http://cdp.127.0.0.1.sslip.io:3000/test-suites/cdp-env-test-suite" target="_top"'
       )
       expect(s3Send).not.toHaveBeenCalled()
     }
