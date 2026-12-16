@@ -2,6 +2,9 @@ import Hapi from '@hapi/hapi'
 import { secureContext } from '@defra/hapi-secure-context'
 import { config } from '#/config.js'
 import { router } from '#/plugins/router.js'
+import { s3Client } from '#/plugins/s3-client.js'
+import { reportSecurityHeaders } from '#/plugins/report-security-headers.js'
+import { reportAuthCookie } from '#/plugins/report-auth-cookie.js'
 import { requestLogger } from '#/plugins/request-logger.js'
 import { failAction } from '#/common/helpers/fail-action.js'
 import { pulse } from '#/plugins/pulse.js'
@@ -27,7 +30,7 @@ export async function createServer() {
         },
         xss: 'enabled',
         noSniff: true,
-        xframe: true
+        xframe: false // reports are framed by the Portal; CSP frame-ancestors restricts who
       }
     },
     router: {
@@ -40,6 +43,9 @@ export async function createServer() {
   // requestTracing - trace header logging and propagation
   // secureContext  - loads CA certificates from environment config
   // pulse          - provides shutdown handlers
+  // s3Client       - S3 client on request.s3Client, for reading test reports
+  // reportSecurityHeaders - sandboxing CSP on every response
+  // reportAuthCookie - reads the cdpReportAuth cookie set by the Portal
   // router         - routes used in the app
   await server.register([
     requestLogger,
@@ -47,6 +53,9 @@ export async function createServer() {
     metrics,
     secureContext,
     pulse,
+    s3Client,
+    reportSecurityHeaders,
+    reportAuthCookie,
     router
   ])
 
