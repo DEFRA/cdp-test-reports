@@ -2,7 +2,7 @@ import { config } from '#/config.js'
 
 export function reportContentSecurityPolicy(portalOrigins) {
   return [
-    'sandbox allow-scripts allow-same-origin allow-downloads',
+    'sandbox allow-scripts allow-same-origin allow-downloads allow-popups',
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' data:",
     "style-src 'self' 'unsafe-inline' data:",
